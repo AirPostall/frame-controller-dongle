@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Frame Dongle</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Frame Dongle</h1>
+    <span id="fw" class="muted small"></span>
+  </div>
+  <div class="chips">
+    <span id="chip-link" class="chip">Controller …</span>
+    <span id="chip-out" class="chip">Output …</span>
+    <label class="chip toggle" title="Show what the controller sends, live">
+      <input type="checkbox" id="live-on" checked> Live
+    </label>
+  </div>
+</header>
+
+<section class="profilebar">
+  <label for="profile-select" class="muted small">Profile</label>
+  <select id="profile-select"></select>
+  <div class="btns">
+    <button type="button" id="p-new">New</button>
+    <button type="button" id="p-rename">Rename</button>
+    <button type="button" id="p-reset">Reset</button>
+    <button type="button" id="p-delete" class="danger">Delete</button>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="buttons" class="on">Buttons</button>
+  <button type="button" role="tab" data-tab="analog">Sticks &amp; triggers</button>
+  <button type="button" role="tab" data-tab="text">Text</button>
+  <button type="button" role="tab" data-tab="device">Device</button>
+</nav>
+
+<main>
+  <div id="layerbar" class="layerbar">
+    <div class="seg" role="radiogroup" aria-label="Layer">
+      <button type="button" data-layer="base" class="on">Normal</button>
+      <button type="button" data-layer="shift">Shift layer</button>
+    </div>
+    <p id="layer-hint" class="muted small"></p>
+  </div>
+
+  <!-- Buttons -->
+  <section id="tab-buttons" class="tab">
+    <div class="livebox">
+      <div><span class="muted small">Controller</span><div id="live-in" class="pills"></div></div>
+      <div><span class="muted small">Sent to host</span><div id="live-out" class="pills"></div></div>
+      <button type="button" id="detect" class="ghost">Find a button</button>
+    </div>
+    <div id="bind-list" class="list"></div>
+    <p class="muted small">Each control can send up to three things at once. Changes apply instantly and are saved a moment later.</p>
+  </section>
+
+  <!-- Sticks and triggers -->
+  <section id="tab-analog" class="tab" hidden>
+    <div id="stick-list" class="cards"></div>
+    <div id="trig-list" class="cards"></div>
+    <div id="gyro-list" class="cards"></div>
+  </section>
+
+  <!-- Profile text -->
+  <section id="tab-text" class="tab" hidden>
+    <p class="muted small">The whole profile as text. The same commands work on the serial console:
+      <code>bind &lt;input&gt; &lt;target&gt; …</code>, <code>stick</code>, <code>trigger</code>, <code>gyro</code>,
+      and <code>shift …</code> for the shift layer.</p>
+    <textarea id="ptext" spellcheck="false" autocapitalize="off" autocomplete="off" rows="22"></textarea>
+    <p id="ptext-err" class="err" hidden></p>
+    <div class="btns">
+      <button type="button" id="t-save" class="primary">Save to profile</button>
+      <button type="button" id="t-reload">Reload</button>
+      <button type="button" id="t-download">Download</button>
+      <label class="button">Load file<input type="file" id="t-file" accept=".txt,text/plain" hidden></label>
+    </div>
+  </section>
+
+  <!-- Device -->
+  <section id="tab-device" class="tab" hidden>
+    <div class="cards">
+      <div class="card">
+        <h2>Status</h2>
+        <dl id="status-list" class="kv"></dl>
+        <div class="btns">
+          <button type="button" id="d-stats">Reset latency stats</button>
+          <button type="button" id="d-pair" hidden>Pair a different gamepad</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Settings</h2>
+        <form id="settings" autocomplete="off">
+          <label>Show up on the host as
+            <select name="output">
+              <option value="usb_hid">USB gamepad (PC, Mac, Linux, Android)</option>
+              <option value="usb_xinput">USB Xbox 360 controller (Windows games)</option>
+              <option value="ble_hid">Bluetooth gamepad (phones, tablets, PCs, TVs)</option>
+              <option value="usb_dualsense">USB DualSense Edge, with gyro (Steam, SDL games, Linux, Android)</option>
+              <option value="ble_dualsense">Bluetooth DualSense Edge, with gyro (Steam, SDL games, Linux, Android)</option>
+            </select>
+          </label>
+          <label>Controller link
+            <select name="link">
+              <option value="frame">Steam Frame Controllers (Bluetooth)</option>
+              <option value="probe">Probe: list Bluetooth devices, capture controller reports</option>
+              <option value="ble_gamepad">Bluetooth gamepad (stand-in controller)</option>
+              <option value="coradio">Co-radio board on UART (nRF52840)</option>
+              <option value="test">Test pattern (no controller needed)</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="keyboard"> Also act as a keyboard (for key.* targets; USB gamepad and Bluetooth gamepad only)</label>
+          <label>Hotspot name<input name="ap_ssid" maxlength="32" required></label>
+          <label>Hotspot password<input name="ap_pass" type="password" maxlength="63" placeholder="unchanged"></label>
+          <label class="check"><input type="checkbox" name="ap_open"> Open hotspot (no password)</label>
+          <label>Turn the hotspot off after this many idle minutes (0 = never)
+            <input name="ap_timeout_min" type="number" min="0" max="240"></label>
+          <p class="muted small">Changing the output, the link or the keyboard option restarts the dongle. The hotspot comes back on by itself once the controllers have reconnected (10 seconds at most).</p>
+          <div class="btns"><button type="submit" class="primary">Save settings</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Dongle</h2>
+        <div class="btns">
+          <button type="button" id="d-hotspot">Turn hotspot off</button>
+          <button type="button" id="d-reboot">Restart</button>
+        </div>
+        <p class="muted small">Turn the hotspot off while you play, because Wi-Fi shares the radio with Bluetooth.
+          Press BOOT on the board (or hold the shift button and press Menu) to bring it back.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <form class="sheet" id="modal-form">
+    <p id="modal-text"></p>
+    <input id="modal-input" maxlength="23" hidden>
+    <div class="btns">
+      <button type="submit" class="primary" id="modal-ok">OK</button>
+      <button type="button" id="modal-cancel">Cancel</button>
+    </div>
+  </form>
+</div>
+<div id="overlay" class="modal" hidden><div class="sheet"><p id="overlay-text">Restarting…</p></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

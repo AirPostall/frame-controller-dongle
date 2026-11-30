@@ -1,0 +1,62 @@
+menu "Frame Dongle"
+
+    config DONGLE_LED_GPIO
+        int "Status LED GPIO (-1 for none)"
+        range -1 48
+        default 48
+        help
+            GPIO of the board's status LED. ESP32-S3-DevKitC-1 v1.0 has its RGB
+            LED on GPIO48 and v1.1 on GPIO38. Set -1 if the board has none.
+
+    choice DONGLE_LED_TYPE
+        prompt "Status LED type"
+        default DONGLE_LED_WS2812
+
+        config DONGLE_LED_WS2812
+            bool "WS2812 / SK6812 RGB LED"
+        config DONGLE_LED_PLAIN
+            bool "Plain LED (on/off, active high)"
+    endchoice
+
+    config DONGLE_LED_BRIGHTNESS
+        int "RGB LED brightness (1-255)"
+        range 1 255
+        default 24
+        depends on DONGLE_LED_WS2812
+
+    config DONGLE_BUTTON_GPIO
+        int "Config button GPIO (-1 for none)"
+        range -1 48
+        default 0
+        help
+            A press toggles the Wi-Fi config hotspot. GPIO0 is the BOOT button
+            on most ESP32-S3 boards.
+
+    config DONGLE_CORADIO_UART_TX
+        int "Co-radio UART TX GPIO"
+        range 0 48
+        default 17
+        help
+            Only used when the controller link is "coradio" (an nRF52840 board
+            wired to the S3 for controllers that use a proprietary 2.4 GHz link).
+
+    config DONGLE_CORADIO_UART_RX
+        int "Co-radio UART RX GPIO"
+        range 0 48
+        default 18
+
+    config DONGLE_CORADIO_BAUD
+        int "Co-radio UART baud rate"
+        default 2000000
+
+    config DONGLE_AP_PASSWORD
+        string "Default config hotspot password (8 to 63 characters)"
+        default "framedongle"
+        help
+            Can be changed later on the web page or with `wifi pass <new>`.
+
+    config DONGLE_BLE_NAME
+        string "Bluetooth name of the dongle"
+        default "Frame Dongle"
+
+endmenu

@@ -1,0 +1,21 @@
+# Build output and downloaded components
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+
+# Host test binaries
+tools/host_test/test_remap
+tools/host_test/test_io
+
+# Release images go on a GitHub release, not in the repository
+release/
+
+# Local files: serial monitor logs, editor settings, macOS folder data
+log.*.txt
+*.log
+.vscode/
+.clangd
+.cache/
+.DS_Store

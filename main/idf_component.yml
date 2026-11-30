@@ -1,0 +1,4 @@
+## IDF Component Manager manifest: fetched automatically by idf.py on the first build.
+dependencies:
+  idf: ">=6.0"
+  espressif/esp_tinyusb: "^3.0.1"
